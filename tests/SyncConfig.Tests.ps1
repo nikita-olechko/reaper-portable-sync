@@ -60,7 +60,7 @@ Describe 'sync-config' {
         Copy-Item "$second\config\sync-mappings.txt" "$machine\config\sync-mappings.txt"
         $reaper = (Get-Reaper $machine).Replace('\', '/')
 
-        $output = '1', '', '' | lua "$PSScriptRoot\run-action.lua" "$machine\sync-config.lua" $reaper 'Win64' 2>&1 | Out-String
+        $output = '1', '', '' | lua "$PSScriptRoot\run-action.lua" "$machine\sync-config.lua" $reaper 'Win64' | Out-String
         $output | Should -Match 'Sync complete'
         "$reaper/FXChains/vocal.RfxChain" | Should -Exist
     }

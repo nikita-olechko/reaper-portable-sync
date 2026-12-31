@@ -63,7 +63,7 @@ Describe 'projects' {
         Invoke-Bootstrap $machine @('-ConfigRepo', $configUrl) | Out-Null
         $reaper = (Get-Reaper $machine).Replace('\', '/')
 
-        $output = '1', '', '' | lua "$PSScriptRoot\run-action.lua" "$machine\sync-project.lua" $reaper 'Win64' 2>&1 | Out-String
+        $output = '1', '', '' | lua "$PSScriptRoot\run-action.lua" "$machine\sync-project.lua" $reaper 'Win64' | Out-String
         $output | Should -Match 'Sync complete'
         "$reaper/Projects/reaper-projects-batch-song/take.wav" | Should -Exist
     }
