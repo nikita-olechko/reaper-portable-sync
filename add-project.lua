@@ -24,6 +24,8 @@ end
 -- Commands
 
 local function run(cmd)
+    -- Apps started from Finder do not have Homebrew on their PATH
+    if not is_windows then cmd = 'export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"; ' .. cmd end
     local handle = io.popen(cmd)
     if not handle then return false, "Could not run: " .. cmd end
     local output = handle:read("*a")
@@ -119,10 +121,12 @@ local function configure_lfs(path, full_name)
         run_step(git(path, 'lfs track "' .. pattern .. '"'), "Git LFS is not tracking " .. pattern .. ".")
     end
     if not has_lfs_server() then return end
-    local shell = is_windows and "powershell -NoProfile -ExecutionPolicy Bypass" or "pwsh -NoProfile"
-    local command = string.format('%s -File "%slfs/lfs-server.ps1" -Action Configure -RepoPath "%s" -Repo "%s"',
-        shell, script_path, path, full_name)
-    run_step(command, "The Git LFS server could not be configured.")
+    local command = 'bash "%slfs/lfs-server.sh" Configure "%s" "%s"'
+    if is_windows then
+        command = 'powershell -NoProfile -ExecutionPolicy Bypass -File "%slfs/lfs-server.ps1"'
+            .. ' -Action Configure -RepoPath "%s" -Repo "%s"'
+    end
+    run_step(command:format(script_path, path, full_name), "The Git LFS server could not be configured.")
 end
 
 local function create_local_repo(path, name, full_name)

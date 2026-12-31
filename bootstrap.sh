@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Prepares a macOS machine: checks tools, creates or clones the config folder and registers the REAPER actions.
-# Usage: ./bootstrap.sh [config-repo-url]
+# Usage: ./bootstrap.sh [--sync] [config-repo-url]
+#   --sync  opens the config sync when setup is done
 set -euo pipefail
 
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 scripts_dir="$(dirname "$repo_dir")"
 reaper_root="$(dirname "$scripts_dir")"
 config_dir="$repo_dir/config"
-startup_file="$scripts_dir/__startup.lua"
+config_repo=""
+sync=0
 
 fail() {
     echo "[ERROR] $1" >&2
@@ -28,7 +30,7 @@ check_requirements() {
 }
 
 init_config() {
-    local config_repo="$1" example target
+    local example target
     if [[ -n "$config_repo" ]]; then
         if [[ -d "$config_dir" ]]; then
             echo "[OK] Keeping the existing config folder ($config_dir)"
@@ -46,21 +48,12 @@ init_config() {
     done
 }
 
-# Replaces this repository's block in __startup.lua and keeps everything else
-install_startup() {
-    local other=""
-    if [[ -f "$startup_file" ]]; then
-        other="$(sed '/^-- reaper-portable-sync: start/,/^-- reaper-portable-sync: end/d' "$startup_file")"
-    fi
-    {
-        if [[ -n "$other" ]]; then printf '%s\n\n' "$other"; fi
-        sed "s|{{FOLDER}}|$(basename "$repo_dir")|" "$repo_dir/lib/startup-block.lua.template"
-    } > "$startup_file.tmp"
-    mv "$startup_file.tmp" "$startup_file"
-    echo "[SETUP] Registered actions to load on REAPER start ($startup_file)"
-}
+for argument in "$@"; do
+    if [[ "$argument" == --sync ]]; then sync=1; else config_repo="$argument"; fi
+done
 
 check_requirements
-init_config "${1:-}"
-install_startup
-echo "[DONE] Restart REAPER to load the actions."
+init_config
+bash "$repo_dir/install-startup.sh"
+echo "[DONE] Restart REAPER to load the actions. Edit config/sync-mappings.txt to choose what to sync."
+if [[ $sync -eq 1 ]]; then exec bash "$repo_dir/sync-config.sh"; fi

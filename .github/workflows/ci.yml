@@ -13,6 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  GITEA_VERSION: 29.0.0
   GITLEAKS_VERSION: 8.30.1
   GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
 
@@ -30,7 +31,7 @@ jobs:
           sudo apt-get install -yq lua-check
           luacheck .
       - name: shellcheck
-        run: shellcheck ./*.sh tests/*.sh
+        run: shellcheck -x -a ./*.sh lfs/*.sh tests/*.sh
       - name: PSScriptAnalyzer
         shell: pwsh
         run: |
@@ -70,17 +71,28 @@ jobs:
           Copy-Item C:\msys64\ucrt64\bin\lua5.4.exe "$env:RUNNER_TEMP\lua\lua.exe"
           Copy-Item C:\msys64\ucrt64\bin\lua54.dll "$env:RUNNER_TEMP\lua"
           "$env:RUNNER_TEMP\lua" >> $env:GITHUB_PATH
+      - name: Install Gitea
+        shell: bash
+        env:
+          GITEA_SHA256: 45b3c9d039dc47b81ede1ac5678054d6715fe10db780ecd93e0eb34cffd87f3c
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitea.exe" "https://github.com/go-gitea/gitea/releases/download/v${GITEA_VERSION}/gitea-${GITEA_VERSION}-windows-amd64.exe"
+          echo "${GITEA_SHA256} *$RUNNER_TEMP/gitea.exe" | sed 's|\\|/|g' | sha256sum --check
+          echo "GITEA_BIN=$RUNNER_TEMP/gitea.exe" >> "$GITHUB_ENV"
       - name: Pester
         shell: powershell
-        run: |
-          lua -v
-          Import-Module Pester -MinimumVersion 5.0
-          Invoke-Pester tests -CI -Output Detailed
+        run: ./tests/run-windows.ps1
 
   smoke-unix:
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        include:
+          - os: ubuntu-latest
+            gitea: linux-amd64
+            gitea_sha256: b06f598f712f598d0939f25eeb2899a94b301a304f3371ee2b1d842948493503
+          - os: macos-latest
+            gitea: darwin-arm64
+            gitea_sha256: aea449bbf879b5744689b0dcb2e111b719694b8ac71b5c676eb4097a6b7c53a9
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -93,5 +105,16 @@ jobs:
       - name: Install Lua (macOS)
         if: runner.os == 'macOS'
         run: brew install --quiet lua
+      - name: Install Gitea
+        env:
+          PLATFORM: ${{ matrix.gitea }}
+          GITEA_SHA256: ${{ matrix.gitea_sha256 }}
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitea" "https://github.com/go-gitea/gitea/releases/download/v${GITEA_VERSION}/gitea-${GITEA_VERSION}-${PLATFORM}"
+          echo "${GITEA_SHA256}  $RUNNER_TEMP/gitea" | shasum -a 256 --check
+          chmod +x "$RUNNER_TEMP/gitea"
+          echo "GITEA_BIN=$RUNNER_TEMP/gitea" >> "$GITHUB_ENV"
       - name: Smoke tests
-        run: bash tests/smoke.sh
+        run: |
+          bash --version
+          bash tests/run-unix.sh

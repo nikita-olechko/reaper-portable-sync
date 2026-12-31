@@ -58,6 +58,14 @@ Describe 'projects' {
         (Get-FileHash $copy).Hash | Should -Be (Get-FileHash $wav).Hash
     }
 
+    It 'syncs a new empty repository' {
+        Set-Content "$second\config\project-mappings.txt" "reaper-projects-empty: $(New-Remote $root 'reaper-projects-empty')"
+        git -C "$second\config" remote remove origin
+        $result = Invoke-Batch "$second\sync-project.bat" '1'
+        $result.Output | Should -Match 'Sync complete'
+        git -C "$root\remotes\reaper-projects-empty.git" ls-tree --name-only main | Should -Contain '.gitattributes'
+    }
+
     It 'syncs from REAPER when the path has spaces and parentheses' -Skip:(-not (Get-Command lua -ErrorAction SilentlyContinue)) {
         $machine = New-Machine $root 'Program Files (x86)'
         Invoke-Bootstrap $machine @('-ConfigRepo', $configUrl) | Out-Null

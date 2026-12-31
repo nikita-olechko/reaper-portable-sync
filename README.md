@@ -17,11 +17,7 @@ This is an independent project, not affiliated with or endorsed by Cockos.
 - [Git LFS](https://git-lfs.com/)
 - [GitHub CLI](https://cli.github.com/), signed in with `gh auth login`, for adding projects
 
-| | Windows | macOS |
-| --- | --- | --- |
-| Bootstrap | `bootstrap.ps1` | `bootstrap.sh` |
-| Add project | yes | yes |
-| Sync project, sync config | yes | not yet: the sync scripts are batch files |
+Works on Windows and macOS. On macOS, `brew install git git-lfs gh` installs the tools, and the syncs open in Terminal.
 
 ## First machine
 
@@ -63,9 +59,11 @@ Install REAPER and the requirements, clone this repository into `Scripts` as abo
 powershell -ExecutionPolicy Bypass -File bootstrap.ps1 -ConfigRepo https://github.com/your-user/my-reaper-config -Sync
 ```
 
-`-Sync` opens the config sync straight away, which clones every mapped folder. Projects are cloned the first time you pick them in **Sync project**.
+`-Sync` (`--sync` on macOS) opens the config sync straight away, which clones every mapped folder. Projects are cloned the first time you pick them in **Sync project**.
 
-On macOS: `./bootstrap.sh https://github.com/your-user/my-reaper-config`
+On macOS: `./bootstrap.sh --sync https://github.com/your-user/my-reaper-config`
+
+Plugins are built for one system. If you use both Windows and macOS, keep `UserPlugins` out of the shared mappings.
 
 ## Adding a config folder
 
@@ -101,13 +99,16 @@ Album\reaper-projects-track-one: https://github.com/your-user/reaper-projects-tr
 
 If you move a project into a subfolder, the next sync updates its mapping, and your other machines offer to move their copy too.
 
-WAV, MP4, MOV and GIF files are tracked with Git LFS automatically. To keep very large files out of a repository instead, run `add-large-to-gitignore.bat <repo folder> <size in GB>`.
+WAV, MP4, MOV and GIF files are tracked with Git LFS automatically. To keep very large files out of a repository instead, run `add-large-to-gitignore.bat <repo folder> <size in GB>` (`.sh` on macOS).
 
 ## Git LFS storage
 
-LFS files go to GitHub by default. GitHub's free LFS storage and bandwidth are limited, and audio uses them up quickly; see [GitHub's LFS billing](https://docs.github.com/en/billing/concepts/product-billing/git-lfs).
+LFS files go to GitHub by default, which needs no setup.
 
-To keep LFS files on your own [Gitea](https://about.gitea.com/) server while commits stay on GitHub, set it in `config/settings.ini`:
+> [!IMPORTANT]
+> Running your own Git server for LFS files is recommended. GitHub's free LFS storage and bandwidth are limited, and audio uses them up quickly. Once they run out, LFS files stop syncing until you pay for more or, for bandwidth, until the next month. See [GitHub's LFS billing](https://docs.github.com/en/billing/concepts/product-billing/git-lfs).
+
+A [Gitea](https://about.gitea.com/) server on a NAS or any always-on computer is enough. Commits stay on GitHub; only the LFS files move. Set the server in `config/settings.ini`:
 
 ```ini
 [lfs]
@@ -132,8 +133,8 @@ Syncing never updates these scripts by itself.
 | Path | Purpose |
 | --- | --- |
 | `bootstrap.ps1`, `bootstrap.sh` | Set up a machine |
-| `sync-config`, `sync-project`, `add-project` | The actions: `.lua` runs in REAPER, `.bat` in a console |
-| `startup.lua`, `install-startup.ps1` | Register the actions when REAPER starts |
+| `sync-config`, `sync-project`, `add-project` | The actions: `.lua` runs in REAPER, `.bat` (Windows) and `.sh` (macOS) in a console |
+| `startup.lua`, `install-startup` | Register the actions when REAPER starts |
 | `add-large-to-gitignore` | Keep oversized files out of a repository |
 | `lib/` | Shared helpers |
 | `lfs/` | Git LFS transfers and the optional Gitea server |

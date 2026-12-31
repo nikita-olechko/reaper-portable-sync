@@ -535,11 +535,16 @@ if not exist "%targetPath%\.git\" (
     )
 )
 
-echo Pulling latest changes in: %targetPath%
-git -C "%targetPath%" pull --ff-only
+call :RemoteHasBranches
 if errorlevel 1 (
-    echo [ERROR] git pull failed for !targetPath!
-    exit /b 1
+    echo Remote is empty - the first push will create its branch: !repoUrl!
+) else (
+    echo Pulling latest changes in: !targetPath!
+    git -C "%targetPath%" pull --ff-only
+    if errorlevel 1 (
+        echo [ERROR] git pull failed for !targetPath!
+        exit /b 1
+    )
 )
 
 set "GIT_LFS_SKIP_SMUDGE="
@@ -588,7 +593,7 @@ call :RunLfs Upload
 
 rem LFS was handled above; --no-verify stops its pre-push hook from blocking the commits
 echo Pushing changes in: %targetPath%
-git -C "%targetPath%" push --no-verify
+git -C "%targetPath%" push --no-verify -u origin HEAD
 if errorlevel 1 (
     echo [ERROR] git push failed for !targetPath!
     exit /b 1
@@ -601,6 +606,11 @@ if defined lfsPending (
     echo.
 )
 
+exit /b 0
+
+:RemoteHasBranches
+git -C "%targetPath%" ls-remote --heads --exit-code origin >nul 2>&1
+if errorlevel 2 if not errorlevel 3 exit /b 1
 exit /b 0
 
 :RunLfs
