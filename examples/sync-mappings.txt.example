@@ -1,0 +1,7 @@
+# RelativeFolder: RepoURL
+# Folders are relative to the REAPER resource folder. Remove the leading "# " to enable a line.
+# FXChains: https://github.com/your-user/reaper-fx-chains
+# TrackTemplates: https://github.com/your-user/reaper-track-templates
+# Configurations: https://github.com/your-user/reaper-configurations
+# UserPlugins: https://github.com/your-user/reaper-plugins
+# Samples: https://github.com/your-user/reaper-samples

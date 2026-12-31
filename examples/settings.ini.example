@@ -1,0 +1,5 @@
+# Leave these commented out to store Git LFS files on GitHub.
+# To keep them on a self-hosted Gitea server instead, set its address and your Gitea user name.
+[lfs]
+#	server = https://gitea.example.com
+#	owner = your-gitea-user

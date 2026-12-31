@@ -1,0 +1,9 @@
+* text=auto
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.sh text eol=lf
+*.lua text eol=lf
+*.template text eol=lf
+*.cmd text eol=crlf
+*.psm1 text eol=crlf
+*.psd1 text eol=crlf

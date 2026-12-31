@@ -1,0 +1,8 @@
+-- reaper-portable-sync: start
+do
+    local ok, err = pcall(dofile, reaper.GetResourcePath() .. "/Scripts/{{FOLDER}}/startup.lua")
+    if not ok then
+        reaper.ShowConsoleMsg("reaper-portable-sync startup did not run: " .. tostring(err) .. "\n")
+    end
+end
+-- reaper-portable-sync: end

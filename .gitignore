@@ -1,0 +1,10 @@
+# Personal configuration, kept in its own private repository
+/config/
+/last-project.txt
+
+*.tmp
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+testResults.xml

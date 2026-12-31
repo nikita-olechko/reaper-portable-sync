@@ -1,0 +1,25 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Include the steps, what you expected and the console output. Remove private repository names and addresses.
+    validations:
+      required: true
+  - type: dropdown
+    id: script
+    attributes:
+      label: Script
+      options: [sync-config, sync-project, add-project, bootstrap, LFS server, other]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Operating system, REAPER, `git --version` and `git lfs version`
+    validations:
+      required: true

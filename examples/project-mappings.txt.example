@@ -1,0 +1,4 @@
+# ProjectName: RepoURL
+# Paths are relative to <REAPER>/Projects and may include a subfolder. add-project appends to this file.
+# reaper-projects-my-song: https://github.com/your-user/reaper-projects-my-song
+# Album\reaper-projects-track-one: https://github.com/your-user/reaper-projects-track-one

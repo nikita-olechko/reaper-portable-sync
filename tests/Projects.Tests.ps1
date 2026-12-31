@@ -1,0 +1,60 @@
+# Tests for add-project and sync-project. Remotes are local bare repositories, so nothing touches the network.
+
+BeforeAll {
+    Import-Module "$PSScriptRoot\Sandbox.psm1" -Force
+    $script:root = New-SandboxRoot
+    Initialize-Sandbox $root
+    $script:first = New-Machine $root 'first'
+    $script:second = New-Machine $root 'second'
+    Invoke-Bootstrap $first | Out-Null
+
+    $script:configUrl = New-Remote $root 'config'
+    git -C "$first\config" init --quiet
+    git -C "$first\config" add .
+    git -C "$first\config" commit --quiet -m 'Add config'
+    git -C "$first\config" remote add origin $configUrl
+    git -C "$first\config" push --quiet -u origin main 2>$null
+    Invoke-Bootstrap $second @('-ConfigRepo', $configUrl) | Out-Null
+}
+
+AfterAll {
+    Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue
+}
+
+Describe 'projects' {
+    It 'creates a project with add-project.bat' {
+        $result = Invoke-Batch "$first\add-project.bat" 'batch-song'
+        $result.Output | Should -Match 'Project created successfully'
+        "$root\remotes\reaper-projects-batch-song.git" | Should -Exist
+        Get-Content "$first\config\project-mappings.txt" -Raw | Should -Match 'reaper-projects-batch-song: file:'
+        git -C "$root\remotes\config.git" show main:project-mappings.txt | Out-String | Should -Match 'batch-song'
+    }
+
+    It 'creates a project with add-project.lua' -Skip:(-not (Get-Command lua -ErrorAction SilentlyContinue)) {
+        $reaper = (Get-Reaper $first).Replace('\', '/')
+        $output = lua "$PSScriptRoot\run-action.lua" "$first\add-project.lua" $reaper 'Win64' 'lua-song' | Out-String
+        $output | Should -Match 'DIALOG: Project created\.'
+        $output | Should -Not -Match 'Needs attention'
+        git -C "$root\remotes\reaper-projects-lua-song.git" ls-tree --name-only main | Should -Contain '.gitattributes'
+    }
+
+    It 'registers the actions on REAPER start' -Skip:(-not (Get-Command lua -ErrorAction SilentlyContinue)) {
+        $output = lua "$PSScriptRoot\run-action.lua" "$(Split-Path $first -Parent)\__startup.lua" (Get-Reaper $first) 'Win64' | Out-String
+        [regex]::Matches($output, 'ACTION: ').Count | Should -Be 3
+        $output | Should -Not -Match 'CONSOLE'
+    }
+
+    It 'carries audio through Git LFS to another machine' {
+        $wav = "$(Get-Reaper $first)\Projects\reaper-projects-batch-song\take.wav"
+        [IO.File]::WriteAllBytes($wav, [byte[]](1..200))
+        $result = Invoke-Batch "$first\sync-project.bat" '1'
+        $result.Output | Should -Match '1\. reaper-projects-batch-song'
+        $result.Output | Should -Match 'Sync complete'
+        $result.Output | Should -Not -Match 'WARNING'
+        git -C "$root\remotes\reaper-projects-batch-song.git" show main:take.wav | Out-String | Should -Match 'git-lfs'
+
+        (Invoke-Batch "$second\sync-project.bat" '1').Output | Should -Match 'Sync complete'
+        $copy = "$(Get-Reaper $second)\Projects\reaper-projects-batch-song\take.wav"
+        (Get-FileHash $copy).Hash | Should -Be (Get-FileHash $wav).Hash
+    }
+}
