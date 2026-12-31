@@ -58,6 +58,19 @@ Describe 'projects' {
         (Get-FileHash $copy).Hash | Should -Be (Get-FileHash $wav).Hash
     }
 
+    It 'offers another machine a project that moved into a subfolder' {
+        $projects = "$(Get-Reaper $first)\Projects"
+        New-Item -ItemType Directory "$projects\Album" | Out-Null
+        Move-Item "$projects\reaper-projects-batch-song" "$projects\Album"
+        # Projects in subfolders are listed last, so batch-song comes after lua-song
+        $moved = Invoke-Batch "$first\sync-project.bat" $(if (Get-Command lua -ErrorAction SilentlyContinue) { '2' } else { '1' })
+        $moved.Output | Should -Match 'Sync complete for Album\\reaper-projects-batch-song'
+
+        $result = Invoke-Batch "$second\sync-project.bat" @('y', 'n', '', '1')
+        $result.Output | Should -Match 'MOVE SUGGESTED'
+        "$(Get-Reaper $second)\Projects\Album\reaper-projects-batch-song\take.wav" | Should -Exist
+    }
+
     It 'syncs a new empty repository' {
         Set-Content "$second\config\project-mappings.txt" "reaper-projects-empty: $(New-Remote $root 'reaper-projects-empty')"
         git -C "$second\config" remote remove origin
@@ -71,8 +84,8 @@ Describe 'projects' {
         Invoke-Bootstrap $machine @('-ConfigRepo', $configUrl) | Out-Null
         $reaper = (Get-Reaper $machine).Replace('\', '/')
 
-        $output = '1', '', '' | lua "$PSScriptRoot\run-action.lua" "$machine\sync-project.lua" $reaper 'Win64' | Out-String
+        $output = '2', '', '' | lua "$PSScriptRoot\run-action.lua" "$machine\sync-project.lua" $reaper 'Win64' | Out-String
         $output | Should -Match 'Sync complete'
-        "$reaper/Projects/reaper-projects-batch-song/take.wav" | Should -Exist
+        "$reaper/Projects/Album/reaper-projects-batch-song/take.wav" | Should -Exist
     }
 }

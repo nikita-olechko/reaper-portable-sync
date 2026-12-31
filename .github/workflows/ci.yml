@@ -84,6 +84,7 @@ jobs:
         run: ./tests/run-windows.ps1
 
   smoke-unix:
+    name: smoke-unix (${{ matrix.os }})
     strategy:
       matrix:
         include:

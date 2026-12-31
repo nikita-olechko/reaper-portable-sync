@@ -261,8 +261,7 @@ exit /b 0
 setlocal EnableDelayedExpansion
 set "pathValue=%~1"
 set "hasSubdir=0"
-echo !pathValue!| findstr /C:"\" >nul
-if not errorlevel 1 set "hasSubdir=1"
+if not "!pathValue:\=!"=="!pathValue!" set "hasSubdir=1"
 endlocal & set "%~2=%hasSubdir%"
 exit /b 0
 
@@ -341,12 +340,11 @@ exit /b 0
 setlocal EnableDelayedExpansion
 set "relativePath=%~1"
 set "repoUrl=%~2"
-set "group=1"
+set "group=0"
 if "!relativePath!"=="" goto :WriteProjectListEntryDone
 if "!relativePath!"=="\" goto :WriteProjectListEntryDone
 
-echo !relativePath!| findstr /C:"\" >nul
-if errorlevel 1 set "group=0"
+if not "!relativePath:\=!"=="!relativePath!" set "group=1"
 
 >> "%listUnsorted%" echo !group!^|!relativePath!^|!relativePath!^|!repoUrl!
 :WriteProjectListEntryDone
