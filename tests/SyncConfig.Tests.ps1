@@ -54,6 +54,17 @@ Describe 'sync-config' {
         git -C "$root\remotes\fx-chains.git" ls-tree --name-only main | Should -Contain 'bass.RfxChain'
     }
 
+    It 'runs from REAPER when the path has spaces and parentheses' -Skip:(-not (Get-Command lua -ErrorAction SilentlyContinue)) {
+        $machine = New-Machine $root 'Program Files (x86)'
+        Invoke-Bootstrap $machine | Out-Null
+        Copy-Item "$second\config\sync-mappings.txt" "$machine\config\sync-mappings.txt"
+        $reaper = (Get-Reaper $machine).Replace('\', '/')
+
+        $output = '1', '', '' | lua "$PSScriptRoot\run-action.lua" "$machine\sync-config.lua" $reaper 'Win64' 2>&1 | Out-String
+        $output | Should -Match 'Sync complete'
+        "$reaper/FXChains/vocal.RfxChain" | Should -Exist
+    }
+
     It 'reports a folder that cannot be synced' {
         Add-Content "$first\config\sync-mappings.txt" "Missing: file:///$root/remotes/missing.git".Replace('\', '/')
         (Invoke-Batch "$first\sync-config.bat" '1').Output | Should -Match '\[FAILED\] Missing'

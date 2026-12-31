@@ -15,7 +15,7 @@ if errorlevel 1 (
 set "reaperRoot=%REAPER_ROOT%"
 
 if not exist "%mappingFile%" (
-    echo [ERROR] Mapping file not found: %mappingFile%
+    echo [ERROR] Mapping file not found: !mappingFile!
     echo [ERROR] Run bootstrap.ps1 to create it.
     pause
     exit /b 1
@@ -281,10 +281,10 @@ set "GIT_LFS_SKIP_SMUDGE=1"
 set "lfsPending="
 
 if not exist "%targetPath%" (
-    echo Creating folder: %targetPath%
+    echo Creating folder: !targetPath!
     mkdir "%targetPath%"
     if errorlevel 1 (
-        echo [ERROR] Failed to create folder: %targetPath%
+        echo [ERROR] Failed to create folder: !targetPath!
         exit /b 1
     )
 )
@@ -296,12 +296,12 @@ if not exist "%targetPath%\.git\" (
 
 call :RemoteHasBranches
 if errorlevel 1 (
-    echo Remote is empty - the first push will create its branch: %repoUrl%
+    echo Remote is empty - the first push will create its branch: !repoUrl!
 ) else (
-    echo Pulling latest changes in: %targetPath%
+    echo Pulling latest changes in: !targetPath!
     git -C "%targetPath%" pull
     if errorlevel 1 (
-        echo [ERROR] git pull failed for %targetPath%
+        echo [ERROR] git pull failed for !targetPath!
         exit /b 1
     )
 )
@@ -314,7 +314,7 @@ call :RunLfs Download
 echo Staging changes in: %targetPath%
 git -C "%targetPath%" add .
 if errorlevel 1 (
-    echo [ERROR] git add failed for %targetPath%
+    echo [ERROR] git add failed for !targetPath!
     exit /b 1
 )
 
@@ -324,18 +324,18 @@ if errorlevel 1 (
     echo Committing changes: !commitMessage!
     git -C "%targetPath%" commit -m "!commitMessage!"
     if errorlevel 1 (
-        echo [ERROR] git commit failed for %targetPath%
+        echo [ERROR] git commit failed for !targetPath!
         exit /b 1
     )
 ) else (
-    echo No local changes to commit in: %targetPath%
+    echo No local changes to commit in: !targetPath!
 )
 
 call :RunLfs Upload
 
 git -C "%targetPath%" rev-parse --verify --quiet HEAD >nul
 if errorlevel 1 (
-    echo Nothing to push yet in: %targetPath%
+    echo Nothing to push yet in: !targetPath!
     exit /b 0
 )
 
@@ -343,12 +343,12 @@ rem LFS was handled above; --no-verify stops its pre-push hook from blocking the
 echo Pushing changes in: %targetPath%
 git -C "%targetPath%" push --no-verify -u origin HEAD
 if errorlevel 1 (
-    echo [ERROR] git push failed for %targetPath%
+    echo [ERROR] git push failed for !targetPath!
     exit /b 1
 )
 
 if defined lfsPending (
-    echo !YELLOW![WARNING] Commits were pushed, but LFS files did not fully sync for %relativePath%.!RESET!
+    echo !YELLOW![WARNING] Commits were pushed, but LFS files did not fully sync for !relativePath!.!RESET!
     exit /b 1
 )
 
@@ -360,10 +360,10 @@ set "dirIsEmpty=1"
 for /f %%F in ('dir /b /a "%targetPath%" 2^>nul') do set "dirIsEmpty=0"
 
 if "!dirIsEmpty!"=="1" (
-    echo Cloning %repoUrl% into %targetPath%
+    echo Cloning !repoUrl! into !targetPath!
     git clone "%repoUrl%" "%targetPath%"
     if errorlevel 1 (
-        echo [ERROR] git clone failed for %targetPath%
+        echo [ERROR] git clone failed for !targetPath!
         exit /b 1
     )
     exit /b 0
@@ -372,19 +372,19 @@ if "!dirIsEmpty!"=="1" (
 echo Folder already contains files - connecting it to %repoUrl%
 git -C "%targetPath%" init
 if errorlevel 1 (
-    echo [ERROR] git init failed for %targetPath%
+    echo [ERROR] git init failed for !targetPath!
     exit /b 1
 )
 
 git -C "%targetPath%" remote add origin "%repoUrl%"
 if errorlevel 1 (
-    echo [ERROR] git remote add failed for %targetPath%
+    echo [ERROR] git remote add failed for !targetPath!
     exit /b 1
 )
 
 git -C "%targetPath%" fetch origin
 if errorlevel 1 (
-    echo [ERROR] git fetch failed for %targetPath%
+    echo [ERROR] git fetch failed for !targetPath!
     rd /s /q "%targetPath%\.git"
     exit /b 1
 )
@@ -397,7 +397,7 @@ for /f "tokens=2" %%R in ('git -C "%targetPath%" ls-remote --symref origin HEAD 
 
 git -C "%targetPath%" symbolic-ref HEAD "refs/heads/!remoteBranch!"
 if errorlevel 1 (
-    echo [ERROR] Failed to select branch !remoteBranch! in %targetPath%
+    echo [ERROR] Failed to select branch !remoteBranch! in !targetPath!
     exit /b 1
 )
 
@@ -414,13 +414,13 @@ git -C "%targetPath%" commit -m "Existing local files before sync" >nul 2>&1
 
 git -C "%targetPath%" merge "origin/!remoteBranch!" --allow-unrelated-histories -m "Merge remote %relativePath% history into existing local files"
 if errorlevel 1 (
-    echo [ERROR] Failed to merge existing remote history into %targetPath% - resolve conflicts manually
+    echo [ERROR] Failed to merge existing remote history into !targetPath! - resolve conflicts manually
     exit /b 1
 )
 
 git -C "%targetPath%" branch --set-upstream-to="origin/!remoteBranch!" "!remoteBranch!"
 if errorlevel 1 (
-    echo [ERROR] Failed to set upstream tracking branch for %targetPath%
+    echo [ERROR] Failed to set upstream tracking branch for !targetPath!
     exit /b 1
 )
 exit /b 0

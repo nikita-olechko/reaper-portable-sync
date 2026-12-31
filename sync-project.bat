@@ -21,7 +21,7 @@ if errorlevel 1 (
 )
 
 if not exist "%mappingFile%" (
-    echo [ERROR] Project mapping file not found: %mappingFile%
+    echo [ERROR] Project mapping file not found: !mappingFile!
     echo [ERROR] Run bootstrap.ps1 to create it.
     pause
     exit /b 1
@@ -43,10 +43,10 @@ set "reaperRoot=%REAPER_ROOT%"
 set "projectsRoot=%reaperRoot%\%projectsSubpath%"
 
 if not exist "%projectsRoot%\" (
-    echo Creating Projects folder: %projectsRoot%
+    echo Creating Projects folder: !projectsRoot!
     mkdir "%projectsRoot%"
     if errorlevel 1 (
-        echo [ERROR] Failed to create Projects folder: %projectsRoot%
+        echo [ERROR] Failed to create Projects folder: !projectsRoot!
         pause
         exit /b 1
     )
@@ -97,7 +97,7 @@ if %updateCount% GTR 0 (
 )
 
 if not exist "%listUnsorted%" (
-    echo [ERROR] No projects found in %mappingFile%
+    echo [ERROR] No projects found in !mappingFile!
     pause
     exit /b 1
 )
@@ -114,7 +114,7 @@ for /f "usebackq tokens=1,2,3,4 delims=|" %%A in ("%listSorted%") do (
 )
 
 if %count% EQU 0 (
-    echo [ERROR] No projects found in %mappingFile%
+    echo [ERROR] No projects found in !mappingFile!
     pause
     exit /b 1
 )
@@ -390,7 +390,7 @@ if "!foundCount!"=="1" (
     )
 ) else (
     if not "!foundCount!"=="0" (
-        echo [WARNING] Multiple folders named !folderName! found under %projectsRoot%.
+        echo [WARNING] Multiple folders named !folderName! found under !projectsRoot!.
         echo [WARNING] Keeping mapped path: !mappedPath!
     )
 )
@@ -518,19 +518,19 @@ set "GIT_LFS_SKIP_SMUDGE=1"
 set "lfsPending="
 
 if not exist "%targetPath%" (
-    echo Creating folder: %targetPath%
+    echo Creating folder: !targetPath!
     mkdir "%targetPath%"
     if errorlevel 1 (
-        echo [ERROR] Failed to create folder: %targetPath%
+        echo [ERROR] Failed to create folder: !targetPath!
         exit /b 1
     )
 )
 
 if not exist "%targetPath%\.git\" (
-    echo Cloning %repoUrl% into %targetPath%
+    echo Cloning !repoUrl! into !targetPath!
     git clone "%repoUrl%" "%targetPath%"
     if errorlevel 1 (
-        echo [ERROR] git clone failed for %targetPath%
+        echo [ERROR] git clone failed for !targetPath!
         exit /b 1
     )
 )
@@ -538,7 +538,7 @@ if not exist "%targetPath%\.git\" (
 echo Pulling latest changes in: %targetPath%
 git -C "%targetPath%" pull --ff-only
 if errorlevel 1 (
-    echo [ERROR] git pull failed for %targetPath%
+    echo [ERROR] git pull failed for !targetPath!
     exit /b 1
 )
 
@@ -547,13 +547,13 @@ set "GIT_LFS_SKIP_SMUDGE="
 echo Tracking WAV/MP4/MOV/GIF files with Git LFS in: %targetPath%
 git -C "%targetPath%" lfs install --local
 if errorlevel 1 (
-    echo [ERROR] Failed to initialize Git LFS for %targetPath%. Ensure Git LFS is installed.
+    echo [ERROR] Failed to initialize Git LFS for !targetPath!. Ensure Git LFS is installed.
     exit /b 1
 )
 for %%E in (wav mp4 mov gif) do (
     git -C "%targetPath%" lfs track "*.%%E"
     if errorlevel 1 (
-        echo [ERROR] Failed to configure Git LFS tracking for %%E files in %targetPath%
+        echo [ERROR] Failed to configure Git LFS tracking for %%E files in !targetPath!
         exit /b 1
     )
 )
@@ -566,7 +566,7 @@ call :RunLfs Download
 echo Staging changes in: %targetPath%
 git -C "%targetPath%" add .
 if errorlevel 1 (
-    echo [ERROR] git add failed for %targetPath%
+    echo [ERROR] git add failed for !targetPath!
     exit /b 1
 )
 
@@ -576,11 +576,11 @@ if errorlevel 1 (
     echo Committing changes: !commitMessage!
     git -C "%targetPath%" commit -m "!commitMessage!"
     if errorlevel 1 (
-        echo [ERROR] git commit failed for %targetPath%
+        echo [ERROR] git commit failed for !targetPath!
         exit /b 1
     )
 ) else (
-    echo No local changes to commit in: %targetPath%
+    echo No local changes to commit in: !targetPath!
 )
 
 echo Uploading Git LFS objects in: %targetPath%
@@ -590,13 +590,13 @@ rem LFS was handled above; --no-verify stops its pre-push hook from blocking the
 echo Pushing changes in: %targetPath%
 git -C "%targetPath%" push --no-verify
 if errorlevel 1 (
-    echo [ERROR] git push failed for %targetPath%
+    echo [ERROR] git push failed for !targetPath!
     exit /b 1
 )
 
 if defined lfsPending (
     echo.
-    echo [WARNING] Commits were pushed, but LFS files did not fully sync for %projectRelativePath%.
+    echo [WARNING] Commits were pushed, but LFS files did not fully sync for !projectRelativePath!.
     echo [WARNING] Sync this project again to retry. Other machines will not get those files until then.
     echo.
 )

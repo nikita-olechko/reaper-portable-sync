@@ -57,4 +57,14 @@ Describe 'projects' {
         $copy = "$(Get-Reaper $second)\Projects\reaper-projects-batch-song\take.wav"
         (Get-FileHash $copy).Hash | Should -Be (Get-FileHash $wav).Hash
     }
+
+    It 'syncs from REAPER when the path has spaces and parentheses' -Skip:(-not (Get-Command lua -ErrorAction SilentlyContinue)) {
+        $machine = New-Machine $root 'Program Files (x86)'
+        Invoke-Bootstrap $machine @('-ConfigRepo', $configUrl) | Out-Null
+        $reaper = (Get-Reaper $machine).Replace('\', '/')
+
+        $output = '1', '', '' | lua "$PSScriptRoot\run-action.lua" "$machine\sync-project.lua" $reaper 'Win64' 2>&1 | Out-String
+        $output | Should -Match 'Sync complete'
+        "$reaper/Projects/reaper-projects-batch-song/take.wav" | Should -Exist
+    }
 }

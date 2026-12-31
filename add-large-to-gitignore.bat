@@ -15,7 +15,7 @@ set "scriptDir=%~dp0"
 set "psScript=%scriptDir%add-large-to-gitignore.ps1"
 
 if not exist "%psScript%" (
-    echo [ERROR] Required script not found: %psScript%
+    echo [ERROR] Required script not found: "%psScript%"
     call :WaitForExit
     exit /b 1
 )

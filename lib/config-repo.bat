@@ -25,7 +25,7 @@ exit /b 1
 echo Pulling latest config in: %configDir%
 git -C "%configDir%" pull --rebase --autostash
 if errorlevel 1 (
-    echo [ERROR] git pull failed for the config repository: %configDir%
+    echo [ERROR] git pull failed for the config repository: "%configDir%"
     exit /b 1
 )
 exit /b 0
@@ -33,23 +33,23 @@ exit /b 0
 :push
 git -C "%configDir%" add .
 if errorlevel 1 (
-    echo [ERROR] git add failed for the config repository: %configDir%
+    echo [ERROR] git add failed for the config repository: "%configDir%"
     exit /b 1
 )
 
 git -C "%configDir%" diff --cached --quiet
 if errorlevel 1 (
-    echo Committing config changes: %~2
+    echo Committing config changes: "%~2"
     git -C "%configDir%" commit -m "%~2"
     if errorlevel 1 (
-        echo [ERROR] git commit failed for the config repository: %configDir%
+        echo [ERROR] git commit failed for the config repository: "%configDir%"
         exit /b 1
     )
 )
 
 git -C "%configDir%" push
 if errorlevel 1 (
-    echo [ERROR] git push failed for the config repository: %configDir%
+    echo [ERROR] git push failed for the config repository: "%configDir%"
     exit /b 1
 )
 exit /b 0

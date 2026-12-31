@@ -15,7 +15,7 @@ if errorlevel 1 (
     exit /b 1
 )
 if not exist "%mappingFile%" (
-    echo [ERROR] Project mapping file not found: %mappingFile%
+    echo [ERROR] Project mapping file not found: !mappingFile!
     echo [ERROR] Run bootstrap.ps1 to create it.
     pause
     exit /b 1
@@ -33,10 +33,10 @@ set "reaperRoot=%REAPER_ROOT%"
 set "projectsRoot=%reaperRoot%\Projects"
 
 if not exist "%projectsRoot%\" (
-    echo Creating Projects folder: %projectsRoot%
+    echo Creating Projects folder: !projectsRoot!
     mkdir "%projectsRoot%"
     if errorlevel 1 (
-        echo [ERROR] Failed to create Projects folder: %projectsRoot%
+        echo [ERROR] Failed to create Projects folder: !projectsRoot!
         pause
         exit /b 1
     )
@@ -69,7 +69,7 @@ set "projectPath=%projectsRoot%\%fullProjectName%"
 rem Enforce globally unique project names (mapping + all subdirectories)
 call :ProjectNameExists "%fullProjectName%"
 if "!nameExists!"=="1" (
-    echo [ERROR] A project with that name already exists: %fullProjectName%
+    echo [ERROR] A project with that name already exists: !fullProjectName!
     if defined existingPath echo Existing location: !existingPath!
     echo Please enter a different name.
     echo.
@@ -84,7 +84,7 @@ echo.
 rem Create project folder
 mkdir "%projectPath%"
 if errorlevel 1 (
-    echo [ERROR] Failed to create project folder: %projectPath%
+    echo [ERROR] Failed to create project folder: !projectPath!
     pause
     exit /b 1
 )
@@ -165,7 +165,7 @@ echo GitHub CLI found. Checking if repository already exists...
 rem Check if GitHub repository already exists
 call gh repo view "%fullProjectName%" >nul 2>&1
 if not errorlevel 1 (
-    echo [INFO] GitHub repository already exists: %fullProjectName%
+    echo [INFO] GitHub repository already exists: !fullProjectName!
 
     rem Get the existing repository URL
     for /f "tokens=*" %%i in ('gh repo view "%fullProjectName%" --json url -q .url') do set "repoUrl=%%i"
@@ -191,7 +191,7 @@ if not errorlevel 1 (
     git -C "%projectPath%" push --no-verify origin main
     if errorlevel 1 (
         echo [WARNING] The existing repository already has history, so nothing was pushed.
-        echo [WARNING] Merge origin/main in %projectPath% and push it yourself.
+        echo [WARNING] Merge origin/main in !projectPath! and push it yourself.
     ) else (
         echo [SUCCESS] Connected and pushed to existing GitHub repository!
     )
