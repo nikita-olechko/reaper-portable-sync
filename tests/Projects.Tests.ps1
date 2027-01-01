@@ -88,4 +88,19 @@ Describe 'projects' {
         $output | Should -Match 'Sync complete'
         "$reaper/Projects/Album/reaper-projects-batch-song/take.wav" | Should -Exist
     }
+
+    It 'keeps the history of an existing GitHub repository' {
+        $remote = "$root\remotes\reaper-projects-old-song.git"
+        git init --bare --quiet --initial-branch=main $remote
+        New-Item -ItemType Junction -Path "$root\remotes\reaper-projects-old-song" -Target $remote | Out-Null
+        $tree = $null | git -C $remote mktree
+        $commit = git -C $remote commit-tree $tree -m 'Existing work'
+        git -C $remote update-ref refs/heads/main $commit
+
+        $result = Invoke-Batch "$first\add-project.bat" 'old-song'
+        $result.Output | Should -Match 'nothing was pushed'
+        $result.Output | Should -Match 'Project created successfully'
+        git -C $remote rev-parse main | Should -Be $commit
+        git -C "$root\remotes\config.git" show main:project-mappings.txt | Out-String | Should -Match 'old-song'
+    }
 }

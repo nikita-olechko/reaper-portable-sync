@@ -239,8 +239,7 @@ if not errorlevel 1 (
 rem Add to project mappings
 echo.
 echo Adding to project mappings...
-echo %fullProjectName%: %repoUrl% >> "%mappingFile%"
-if errorlevel 1 (
+echo %fullProjectName%: %repoUrl% >> "%mappingFile%" || (
     echo [ERROR] Failed to add project to mappings file
     pause
     exit /b 1
